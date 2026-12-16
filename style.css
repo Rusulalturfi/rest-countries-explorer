@@ -26,3 +26,26 @@ body {
     grid-template-columns: 1fr 1fr 1fr 1fr;
   }
 }
+body.dark-mode {
+  background-color: #202c37;
+  color: #ffffff;
+  color-scheme: dark;
+}
+
+body.dark-mode header,
+body.dark-mode .country-card,
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode button {
+  background-color: #2b3945;
+  color: #ffffff;
+}
+
+body.dark-mode a {
+  color: #a8dbff;
+}
+
+body.dark-mode :focus-visible {
+  outline: 3px solid #a8dbff;
+  outline-offset: 3px;
+}
