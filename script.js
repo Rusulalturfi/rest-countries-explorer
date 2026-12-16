@@ -56,4 +56,25 @@ function showCountries() {
 searchInput.addEventListener("input", showCountries);
 regionFilter.addEventListener("change", showCountries);
 
-showCountries();
+function showCountries() {
+  const searchText = searchInput.value.trim().toLowerCase();
+  const selectedRegion = regionFilter.value;
+
+  countriesContainer.textContent = "";
+
+  for (const country of sampleCountries) {
+    const name = country.names.common.toLowerCase();
+    const matchesSearch = name.includes(searchText);
+    const matchesRegion = selectedRegion === "" || country.region === selectedRegion;
+
+    if (matchesSearch && matchesRegion) {
+      displayCountry(country);
+    }
+  }
+
+  if (countriesContainer.children.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "No countries found.";
+    countriesContainer.appendChild(message);
+  }
+}
