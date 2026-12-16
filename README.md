@@ -35,4 +35,8 @@ Jordan border link, and confirmed that dark mode stayed active.
 
 ## Live demo
 
-Deployment is pending.
+[Open the live demo](https://rusulalturfi.github.io/rest-countries-explorer/)
+
+Select Cancel at the API key prompt to explore the sample countries.
+To load the full country list, use your own REST Countries API key
+configured to allow requests from rusulalturfi.github.io.
