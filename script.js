@@ -7,12 +7,14 @@ const sampleCountries = [
     names: { common: "Canada" },
     region: "Americas",
     population: 40000000,
+    flag: { url_png: "https://flagcdn.com/w320/ca.png" },
     capitals: [{ name: "Ottawa" }]
   },
   {
     names: { common: "Germany" },
     region: "Europe",
     population: 84000000,
+    flag: { url_png: "https://flagcdn.com/w320/de.png" },
     capitals: [{ name: "Berlin" }]
   }
 ];
@@ -20,6 +22,23 @@ const sampleCountries = [
 function displayCountry(country) {
   const card = document.createElement("article");
   card.classList.add("country-card");
+
+  const flagContainer = document.createElement("div");
+
+  if (country.flag && country.flag.url_png) {
+    const flagImage = document.createElement("img");
+    flagImage.alt = "Flag of " + country.names.common;
+    flagImage.width = 120;
+
+    flagImage.addEventListener("error", function () {
+      flagContainer.textContent = "Flag unavailable";
+    });
+
+    flagImage.src = country.flag.url_png;
+    flagContainer.appendChild(flagImage);
+  } else {
+    flagContainer.textContent = "Flag unavailable";
+  }
 
   const countryName = document.createElement("h2");
   countryName.textContent = country.names.common;
@@ -39,6 +58,7 @@ function displayCountry(country) {
   const region = document.createElement("p");
   region.textContent = "Region: " + country.region;
 
+  card.appendChild(flagContainer);
   card.appendChild(countryName);
   card.appendChild(capital);
   card.appendChild(population);
