@@ -5,6 +5,7 @@ const capital = document.getElementById("country-capital");
 const population = document.getElementById("country-population");
 const region = document.getElementById("country-region");
 const flagContainer = document.getElementById("country-flag");
+const bordersContainer = document.getElementById("country-borders");
 
 heading.textContent = "Country not found";
 
@@ -34,6 +35,25 @@ for (const country of sampleCountries) {
       flagContainer.appendChild(flagImage);
     } else {
       flagContainer.textContent = "Flag unavailable";
+    }
+
+    for (const borderCode of country.borders || []) {
+      const neighbor = sampleCountries.find(function (item) {
+        return item.codes && item.codes.alpha_3 === borderCode;
+      });
+
+      if (neighbor) {
+        const link = document.createElement("a");
+        link.textContent = neighbor.names.common;
+        link.href =
+          "country.html?name=" + encodeURIComponent(neighbor.names.common);
+        bordersContainer.appendChild(link);
+        bordersContainer.appendChild(document.createElement("br"));
+      }
+    }
+
+    if (bordersContainer.children.length === 0) {
+      bordersContainer.textContent = "No border links available.";
     }
 
     break;
