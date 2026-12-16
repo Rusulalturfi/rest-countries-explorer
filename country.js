@@ -1,0 +1,41 @@
+const params = new URLSearchParams(window.location.search);
+const selectedName = params.get("name");
+const heading = document.getElementById("country-name");
+const capital = document.getElementById("country-capital");
+const population = document.getElementById("country-population");
+const region = document.getElementById("country-region");
+const flagContainer = document.getElementById("country-flag");
+
+heading.textContent = "Country not found";
+
+for (const country of sampleCountries) {
+  if (country.names.common === selectedName) {
+    heading.textContent = country.names.common;
+    capital.textContent = "Capital: Not available";
+
+    if (country.capitals && country.capitals.length > 0) {
+      capital.textContent = "Capital: " + country.capitals[0].name;
+    }
+
+    population.textContent =
+      "Population: " + country.population.toLocaleString("en-US");
+    region.textContent = "Region: " + country.region;
+
+    if (country.flag && country.flag.url_png) {
+      const flagImage = document.createElement("img");
+      flagImage.alt = "Flag of " + country.names.common;
+      flagImage.width = 240;
+
+      flagImage.addEventListener("error", function () {
+        flagContainer.textContent = "Flag unavailable";
+      });
+
+      flagImage.src = country.flag.url_png;
+      flagContainer.appendChild(flagImage);
+    } else {
+      flagContainer.textContent = "Flag unavailable";
+    }
+
+    break;
+  }
+}

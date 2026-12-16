@@ -2,23 +2,6 @@ const countriesContainer = document.getElementById("countries");
 const searchInput = document.getElementById("country-search");
 const regionFilter = document.getElementById("region-filter");
 
-const sampleCountries = [
-  {
-    names: { common: "Canada" },
-    region: "Americas",
-    population: 40000000,
-    flag: { url_png: "https://flagcdn.com/w320/ca.png" },
-    capitals: [{ name: "Ottawa" }]
-  },
-  {
-    names: { common: "Germany" },
-    region: "Europe",
-    population: 84000000,
-    flag: { url_png: "https://flagcdn.com/w320/de.png" },
-    capitals: [{ name: "Berlin" }]
-  }
-];
-
 function displayCountry(country) {
   const card = document.createElement("article");
   card.classList.add("country-card");
@@ -41,7 +24,11 @@ function displayCountry(country) {
   }
 
   const countryName = document.createElement("h2");
-  countryName.textContent = country.names.common;
+  const countryLink = document.createElement("a");
+  countryLink.textContent = country.names.common;
+  countryLink.href =
+    "country.html?name=" + encodeURIComponent(country.names.common);
+  countryName.appendChild(countryLink);
 
   const capital = document.createElement("p");
 
