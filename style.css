@@ -1,0 +1,28 @@
+body {
+  background-color: hsl(0, 0%, 98%);
+}
+
+.country-card {
+  background-color: white;
+  padding: 24px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+}
+#countries {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 16px;
+}
+
+@media (min-width: 700px) {
+  #countries {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1100px) {
+  #countries {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+}
