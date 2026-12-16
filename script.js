@@ -1,19 +1,26 @@
 const countriesContainer = document.getElementById("countries");
+const searchInput = document.getElementById("country-search");
+const regionFilter = document.getElementById("region-filter");
 
 const sampleCountries = [
   {
     names: { common: "Canada" },
     region: "Americas",
+    population: 40000000,
     capitals: [{ name: "Ottawa" }]
   },
   {
     names: { common: "Germany" },
     region: "Europe",
+    population: 84000000,
     capitals: [{ name: "Berlin" }]
   }
 ];
 
 function displayCountry(country) {
+  const card = document.createElement("article");
+  card.classList.add("country-card");
+
   const countryName = document.createElement("h2");
   countryName.textContent = country.names.common;
 
@@ -25,17 +32,20 @@ function displayCountry(country) {
     capital.textContent = "Capital: Not available";
   }
 
-  const card = document.createElement("article");
-  card.classList.add("country-card");
+  const population = document.createElement("p");
+  population.textContent =
+    "Population: " + country.population.toLocaleString("en-US");
+
+  const region = document.createElement("p");
+  region.textContent = "Region: " + country.region;
 
   card.appendChild(countryName);
   card.appendChild(capital);
+  card.appendChild(population);
+  card.appendChild(region);
   countriesContainer.appendChild(card);
 }
 
-const searchInput = document.getElementById("country-search");
-const regionFilter = document.getElementById("region-filter");
-
 function showCountries() {
   const searchText = searchInput.value.trim().toLowerCase();
   const selectedRegion = regionFilter.value;
@@ -45,27 +55,8 @@ function showCountries() {
   for (const country of sampleCountries) {
     const name = country.names.common.toLowerCase();
     const matchesSearch = name.includes(searchText);
-    const matchesRegion = selectedRegion === "" || country.region === selectedRegion;
-
-    if (matchesSearch && matchesRegion) {
-      displayCountry(country);
-    }
-  }
-}
-
-searchInput.addEventListener("input", showCountries);
-regionFilter.addEventListener("change", showCountries);
-
-function showCountries() {
-  const searchText = searchInput.value.trim().toLowerCase();
-  const selectedRegion = regionFilter.value;
-
-  countriesContainer.textContent = "";
-
-  for (const country of sampleCountries) {
-    const name = country.names.common.toLowerCase();
-    const matchesSearch = name.includes(searchText);
-    const matchesRegion = selectedRegion === "" || country.region === selectedRegion;
+    const matchesRegion =
+      selectedRegion === "" || country.region === selectedRegion;
 
     if (matchesSearch && matchesRegion) {
       displayCountry(country);
@@ -78,3 +69,8 @@ function showCountries() {
     countriesContainer.appendChild(message);
   }
 }
+
+searchInput.addEventListener("input", showCountries);
+regionFilter.addEventListener("change", showCountries);
+
+showCountries();
