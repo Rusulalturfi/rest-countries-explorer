@@ -7,9 +7,25 @@ const region = document.getElementById("country-region");
 const flagContainer = document.getElementById("country-flag");
 const bordersContainer = document.getElementById("country-borders");
 
+let countryList = sampleCountries;
+
+try {
+  const savedCountries = sessionStorage.getItem("countries-catalog");
+
+  if (savedCountries) {
+    const countries = JSON.parse(savedCountries);
+
+    if (Array.isArray(countries) && countries.length > 0) {
+      countryList = countries;
+    }
+  }
+} catch (error) {
+  console.error("Could not read saved countries:", error);
+}
+
 heading.textContent = "Country not found";
 
-for (const country of sampleCountries) {
+for (const country of countryList) {
   if (country.names.common === selectedName) {
     heading.textContent = country.names.common;
     capital.textContent = "Capital: Not available";
@@ -18,9 +34,13 @@ for (const country of sampleCountries) {
       capital.textContent = "Capital: " + country.capitals[0].name;
     }
 
-    population.textContent =
-      "Population: " + country.population.toLocaleString("en-US");
-    region.textContent = "Region: " + country.region;
+    population.textContent = "Population: Not available";
+    if (typeof country.population === "number") {
+      population.textContent =
+        "Population: " + country.population.toLocaleString("en-US");
+    }
+
+    region.textContent = "Region: " + (country.region || "Not available");
 
     if (country.flag && country.flag.url_png) {
       const flagImage = document.createElement("img");
@@ -38,7 +58,7 @@ for (const country of sampleCountries) {
     }
 
     for (const borderCode of country.borders || []) {
-      const neighbor = sampleCountries.find(function (item) {
+      const neighbor = countryList.find(function (item) {
         return item.codes && item.codes.alpha_3 === borderCode;
       });
 
