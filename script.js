@@ -1,6 +1,7 @@
 const countriesContainer = document.getElementById("countries");
 const searchInput = document.getElementById("country-search");
 const regionFilter = document.getElementById("region-filter");
+let countryList = sampleCountries;
 
 function displayCountry(country) {
   const card = document.createElement("article");
@@ -31,16 +32,19 @@ function displayCountry(country) {
   countryName.appendChild(countryLink);
 
   const capital = document.createElement("p");
+  capital.textContent = "Capital: Not available";
 
   if (country.capitals && country.capitals.length > 0) {
     capital.textContent = "Capital: " + country.capitals[0].name;
-  } else {
-    capital.textContent = "Capital: Not available";
   }
 
   const population = document.createElement("p");
-  population.textContent =
-    "Population: " + country.population.toLocaleString("en-US");
+  population.textContent = "Population: Not available";
+
+  if (typeof country.population === "number") {
+    population.textContent =
+      "Population: " + country.population.toLocaleString("en-US");
+  }
 
   const region = document.createElement("p");
   region.textContent = "Region: " + country.region;
@@ -59,7 +63,7 @@ function showCountries() {
 
   countriesContainer.textContent = "";
 
-  for (const country of sampleCountries) {
+  for (const country of countryList) {
     const name = country.names.common.toLowerCase();
     const matchesSearch = name.includes(searchText);
     const matchesRegion =
@@ -77,7 +81,26 @@ function showCountries() {
   }
 }
 
+async function testCountriesRequest() {
+  const apiToken = window.prompt("Enter your REST Countries API key");
+
+  if (!apiToken || !apiToken.trim()) {
+    return;
+  }
+
+  try {
+    const countries = await fetchCountries(apiToken);
+    sessionStorage.setItem("countries-catalog", JSON.stringify(countries));
+    countryList = countries;
+    showCountries();
+    console.log("Countries received:", countryList.length);
+  } catch (error) {
+    console.error("Fetch failed:", error);
+  }
+}
+
 searchInput.addEventListener("input", showCountries);
 regionFilter.addEventListener("change", showCountries);
 
 showCountries();
+testCountriesRequest();
