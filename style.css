@@ -49,3 +49,26 @@ body.dark-mode :focus-visible {
   outline: 3px solid #a8dbff;
   outline-offset: 3px;
 }
+@media (max-width: 600px) {
+  main > label {
+    display: block;
+    margin: 12px 0 4px;
+  }
+
+  #country-search,
+  #region-filter {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+  }
+
+  #country-flag img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+body.dark-mode #country-search::placeholder {
+  color: #c4ced8;
+  opacity: 1;
+}
