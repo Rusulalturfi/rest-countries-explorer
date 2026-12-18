@@ -1,15 +1,26 @@
+
 const countriesContainer = document.getElementById("countries");
 const searchInput = document.getElementById("country-search");
 const regionFilter = document.getElementById("region-filter");
+
 let countryList = sampleCountries;
 
 function displayCountry(country) {
   const card = document.createElement("article");
-  card.classList.add("country-card");
+  card.classList.add(
+  "country-card",
+  "rounded",
+  "shadow-sm",
+  "p-3"
+);
 
   const flagContainer = document.createElement("div");
 
-  if (country.flag && country.flag.url_png) {
+  const flagUrl = country.names.common === "Abkhazia"
+  ? "design/abkhazia.svg"
+  : country.flag?.url_png;
+
+if (flagUrl) {
     const flagImage = document.createElement("img");
     flagImage.alt = "Flag of " + country.names.common;
     flagImage.width = 120;
@@ -18,7 +29,7 @@ function displayCountry(country) {
       flagContainer.textContent = "Flag unavailable";
     });
 
-    flagImage.src = country.flag.url_png;
+    flagImage.src = flagUrl;
     flagContainer.appendChild(flagImage);
   } else {
     flagContainer.textContent = "Flag unavailable";
@@ -26,9 +37,11 @@ function displayCountry(country) {
 
   const countryName = document.createElement("h2");
   const countryLink = document.createElement("a");
+
   countryLink.textContent = country.names.common;
   countryLink.href =
     "country.html?name=" + encodeURIComponent(country.names.common);
+
   countryName.appendChild(countryLink);
 
   const capital = document.createElement("p");
@@ -54,7 +67,11 @@ function displayCountry(country) {
   card.appendChild(capital);
   card.appendChild(population);
   card.appendChild(region);
-  countriesContainer.appendChild(card);
+
+ const column = document.createElement("div");
+column.classList.add("col");
+column.appendChild(card);
+countriesContainer.appendChild(column);
 }
 
 function showCountries() {
@@ -65,7 +82,9 @@ function showCountries() {
 
   for (const country of countryList) {
     const name = country.names.common.toLowerCase();
+
     const matchesSearch = name.includes(searchText);
+
     const matchesRegion =
       selectedRegion === "" || country.region === selectedRegion;
 
@@ -82,7 +101,27 @@ function showCountries() {
 }
 
 async function testCountriesRequest() {
-  const apiToken = window.prompt("Enter your REST Countries API key");
+  // Check for previously saved countries
+  try {
+    const cachedCountries = sessionStorage.getItem("countries-catalog");
+
+    if (cachedCountries) {
+      const countries = JSON.parse(cachedCountries);
+
+      if (Array.isArray(countries) && countries.length > 0) {
+        countryList = countries;
+        showCountries();
+        return;
+      }
+    }
+  } catch (error) {
+    console.error("Could not read saved countries:", error);
+  }
+
+  // Request the API key only if countries are not saved
+  const apiToken = window.prompt(
+    "Please enter your API token for the countries API:"
+  );
 
   if (!apiToken || !apiToken.trim()) {
     return;
@@ -90,9 +129,15 @@ async function testCountriesRequest() {
 
   try {
     const countries = await fetchCountries(apiToken);
-    sessionStorage.setItem("countries-catalog", JSON.stringify(countries));
+
+    sessionStorage.setItem(
+      "countries-catalog",
+      JSON.stringify(countries)
+    );
+
     countryList = countries;
     showCountries();
+
     console.log("Countries received:", countryList.length);
   } catch (error) {
     console.error("Fetch failed:", error);
