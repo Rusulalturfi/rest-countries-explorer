@@ -1,8 +1,11 @@
 const countriesContainer = document.getElementById("countries");
 const searchInput = document.getElementById("country-search");
 const regionFilter = document.getElementById("region-filter");
+const countryStatus = document.getElementById("country-status");
 
 let countryList = [];
+
+// Display a country card
 
 function displayCountry(country) {
   const card = document.createElement("article");
@@ -14,27 +17,35 @@ function displayCountry(country) {
     "p-3"
   );
 
-  const flagContainer = document.createElement("div");
+  // Display flag
 
+  const flagContainer = document.createElement("div");
   const flagImage = document.createElement("img");
 
   flagImage.alt = "Flag of " + country.name;
   flagImage.width = 120;
 
-  if (country.flags && country.flags.svg) {
-    flagImage.src = country.flags.svg;
-  } else {
-    flagImage.src =
-      "https://countries.dev/flags/" +
-      country.alpha2Code.toLowerCase() +
-      ".svg";
-  }
-
   flagImage.addEventListener("error", function () {
     flagContainer.textContent = "Flag unavailable";
   });
 
-  flagContainer.appendChild(flagImage);
+  if (country.flags && country.flags.svg) {
+    flagImage.src = country.flags.svg;
+    flagContainer.appendChild(flagImage);
+
+  } else if (country.alpha2Code) {
+    flagImage.src =
+      "https://countries.dev/flags/" +
+      country.alpha2Code.toLowerCase() +
+      ".svg";
+
+    flagContainer.appendChild(flagImage);
+
+  } else {
+    flagContainer.textContent = "Flag unavailable";
+  }
+
+  // Display country name and details link
 
   const countryName = document.createElement("h2");
   const countryLink = document.createElement("a");
@@ -46,6 +57,8 @@ function displayCountry(country) {
 
   countryName.appendChild(countryLink);
 
+  // Display population
+
   const population = document.createElement("p");
   population.textContent = "Population: Not available";
 
@@ -54,8 +67,14 @@ function displayCountry(country) {
       "Population: " + country.population.toLocaleString("en-US");
   }
 
+  // Display region
+
   const region = document.createElement("p");
-  region.textContent = "Region: " + country.region;
+
+  region.textContent =
+    "Region: " + (country.region || "Not available");
+
+  // Display capital
 
   const capital = document.createElement("p");
   capital.textContent = "Capital: Not available";
@@ -63,6 +82,8 @@ function displayCountry(country) {
   if (country.capital) {
     capital.textContent = "Capital: " + country.capital;
   }
+
+  // Add information to the country card
 
   card.appendChild(flagContainer);
   card.appendChild(countryName);
@@ -76,6 +97,8 @@ function displayCountry(country) {
   column.appendChild(card);
   countriesContainer.appendChild(column);
 }
+
+// Search and filter countries
 
 function showCountries() {
   const searchText = searchInput.value.trim().toLowerCase();
@@ -99,18 +122,27 @@ function showCountries() {
     }
   }
 
+  // Announce search results for screen readers
+
+  countryStatus.textContent =
+    countriesContainer.children.length + " countries found.";
+
+  // Display message when no countries match
+
   if (countriesContainer.children.length === 0) {
     const message = document.createElement("p");
 
     message.textContent = "No countries found.";
-    message.setAttribute("role", "status");
 
     countriesContainer.appendChild(message);
   }
 }
 
+// Load countries from the API
+
 async function loadCountries() {
   countriesContainer.textContent = "Loading countries...";
+  countryStatus.textContent = "Loading countries...";
 
   countriesContainer.setAttribute("aria-busy", "true");
 
@@ -118,21 +150,7 @@ async function loadCountries() {
   regionFilter.disabled = true;
 
   try {
-    const response = await fetch(
-      "https://countries.dev/countries"
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to load countries.");
-    }
-
-    const countries = await response.json();
-
-    if (!Array.isArray(countries) || countries.length === 0) {
-      throw new Error("No country data received.");
-    }
-
-    countryList = countries;
+    countryList = await fetchCountries();
 
     showCountries();
 
@@ -142,6 +160,7 @@ async function loadCountries() {
     console.error("Fetch failed:", error);
 
     countriesContainer.textContent = "";
+    countryStatus.textContent = "";
 
     const message = document.createElement("p");
 
@@ -160,7 +179,11 @@ async function loadCountries() {
   }
 }
 
+// Event listeners
+
 searchInput.addEventListener("input", showCountries);
 regionFilter.addEventListener("change", showCountries);
+
+// Load countries when the page opens
 
 loadCountries();
