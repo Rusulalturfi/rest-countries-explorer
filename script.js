@@ -1,55 +1,50 @@
-
 const countriesContainer = document.getElementById("countries");
 const searchInput = document.getElementById("country-search");
 const regionFilter = document.getElementById("region-filter");
 
-let countryList = sampleCountries;
+let countryList = [];
 
 function displayCountry(country) {
   const card = document.createElement("article");
+
   card.classList.add(
-  "country-card",
-  "rounded",
-  "shadow-sm",
-  "p-3"
-);
+    "country-card",
+    "rounded",
+    "shadow-sm",
+    "p-3"
+  );
 
   const flagContainer = document.createElement("div");
 
-  const flagUrl = country.names.common === "Abkhazia"
-  ? "design/abkhazia.svg"
-  : country.flag?.url_png;
+  const flagImage = document.createElement("img");
 
-if (flagUrl) {
-    const flagImage = document.createElement("img");
-    flagImage.alt = "Flag of " + country.names.common;
-    flagImage.width = 120;
+  flagImage.alt = "Flag of " + country.name;
+  flagImage.width = 120;
 
-    flagImage.addEventListener("error", function () {
-      flagContainer.textContent = "Flag unavailable";
-    });
-
-    flagImage.src = flagUrl;
-    flagContainer.appendChild(flagImage);
+  if (country.flags && country.flags.svg) {
+    flagImage.src = country.flags.svg;
   } else {
-    flagContainer.textContent = "Flag unavailable";
+    flagImage.src =
+      "https://countries.dev/flags/" +
+      country.alpha2Code.toLowerCase() +
+      ".svg";
   }
+
+  flagImage.addEventListener("error", function () {
+    flagContainer.textContent = "Flag unavailable";
+  });
+
+  flagContainer.appendChild(flagImage);
 
   const countryName = document.createElement("h2");
   const countryLink = document.createElement("a");
 
-  countryLink.textContent = country.names.common;
+  countryLink.textContent = country.name;
+
   countryLink.href =
-    "country.html?name=" + encodeURIComponent(country.names.common);
+    "country.html?name=" + encodeURIComponent(country.name);
 
   countryName.appendChild(countryLink);
-
-  const capital = document.createElement("p");
-  capital.textContent = "Capital: Not available";
-
-  if (country.capitals && country.capitals.length > 0) {
-    capital.textContent = "Capital: " + country.capitals[0].name;
-  }
 
   const population = document.createElement("p");
   population.textContent = "Population: Not available";
@@ -62,16 +57,24 @@ if (flagUrl) {
   const region = document.createElement("p");
   region.textContent = "Region: " + country.region;
 
+  const capital = document.createElement("p");
+  capital.textContent = "Capital: Not available";
+
+  if (country.capital) {
+    capital.textContent = "Capital: " + country.capital;
+  }
+
   card.appendChild(flagContainer);
   card.appendChild(countryName);
-  card.appendChild(capital);
   card.appendChild(population);
   card.appendChild(region);
+  card.appendChild(capital);
 
- const column = document.createElement("div");
-column.classList.add("col");
-column.appendChild(card);
-countriesContainer.appendChild(column);
+  const column = document.createElement("div");
+
+  column.classList.add("col");
+  column.appendChild(card);
+  countriesContainer.appendChild(column);
 }
 
 function showCountries() {
@@ -81,12 +84,15 @@ function showCountries() {
   countriesContainer.textContent = "";
 
   for (const country of countryList) {
-    const name = country.names.common.toLowerCase();
+    const name = country.name.toLowerCase();
 
     const matchesSearch = name.includes(searchText);
 
     const matchesRegion =
-      selectedRegion === "" || country.region === selectedRegion;
+      selectedRegion === "" ||
+      country.region === selectedRegion ||
+      (selectedRegion === "America" &&
+        country.region === "Americas");
 
     if (matchesSearch && matchesRegion) {
       displayCountry(country);
@@ -95,57 +101,66 @@ function showCountries() {
 
   if (countriesContainer.children.length === 0) {
     const message = document.createElement("p");
+
     message.textContent = "No countries found.";
+    message.setAttribute("role", "status");
+
     countriesContainer.appendChild(message);
   }
 }
 
-async function testCountriesRequest() {
-  // Check for previously saved countries
-  try {
-    const cachedCountries = sessionStorage.getItem("countries-catalog");
+async function loadCountries() {
+  countriesContainer.textContent = "Loading countries...";
 
-    if (cachedCountries) {
-      const countries = JSON.parse(cachedCountries);
+  countriesContainer.setAttribute("aria-busy", "true");
 
-      if (Array.isArray(countries) && countries.length > 0) {
-        countryList = countries;
-        showCountries();
-        return;
-      }
-    }
-  } catch (error) {
-    console.error("Could not read saved countries:", error);
-  }
-
-  // Request the API key only if countries are not saved
-  const apiToken = window.prompt(
-    "Please enter your API token for the countries API:"
-  );
-
-  if (!apiToken || !apiToken.trim()) {
-    return;
-  }
+  searchInput.disabled = true;
+  regionFilter.disabled = true;
 
   try {
-    const countries = await fetchCountries(apiToken);
-
-    sessionStorage.setItem(
-      "countries-catalog",
-      JSON.stringify(countries)
+    const response = await fetch(
+      "https://countries.dev/countries"
     );
 
+    if (!response.ok) {
+      throw new Error("Failed to load countries.");
+    }
+
+    const countries = await response.json();
+
+    if (!Array.isArray(countries) || countries.length === 0) {
+      throw new Error("No country data received.");
+    }
+
     countryList = countries;
+
     showCountries();
 
     console.log("Countries received:", countryList.length);
+
   } catch (error) {
     console.error("Fetch failed:", error);
+
+    countriesContainer.textContent = "";
+
+    const message = document.createElement("p");
+
+    message.textContent =
+      "Unable to load countries. Please refresh the page.";
+
+    message.setAttribute("role", "alert");
+
+    countriesContainer.appendChild(message);
+
+  } finally {
+    countriesContainer.setAttribute("aria-busy", "false");
+
+    searchInput.disabled = false;
+    regionFilter.disabled = false;
   }
 }
 
 searchInput.addEventListener("input", showCountries);
 regionFilter.addEventListener("change", showCountries);
 
-showCountries();
-testCountriesRequest();
+loadCountries();

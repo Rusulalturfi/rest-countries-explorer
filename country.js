@@ -1,4 +1,3 @@
-
 const params = new URLSearchParams(window.location.search);
 const selectedName = params.get("name");
 
@@ -6,104 +5,164 @@ const heading = document.getElementById("country-name");
 const capital = document.getElementById("country-capital");
 const population = document.getElementById("country-population");
 const region = document.getElementById("country-region");
+const nativeName = document.getElementById("country-native-name");
+const subregion = document.getElementById("country-subregion");
+const domain = document.getElementById("country-domain");
+const currencies = document.getElementById("country-currencies");
+const languages = document.getElementById("country-languages");
 const flagContainer = document.getElementById("country-flag");
 const bordersContainer = document.getElementById("country-borders");
 
-let countryList = sampleCountries;
+async function loadCountryDetails() {
+  heading.textContent = "Loading country details...";
 
-try {
-  const savedCountries = sessionStorage.getItem("countries-catalog");
+  try {
+    let countryList = getCountryList();
 
-  if (savedCountries) {
-    const countries = JSON.parse(savedCountries);
-
-    if (Array.isArray(countries) && countries.length > 0) {
-      countryList = countries;
-    }
-  }
-} catch (error) {
-  console.error("Could not read saved countries:", error);
-}
-
-heading.textContent = "Country not found";
-
-for (const country of countryList) {
-  if (country.names.common === selectedName) {
-    heading.textContent = country.names.common;
-
-    capital.textContent = "Capital: Not available";
-
-    if (country.capitals && country.capitals.length > 0) {
-      capital.textContent = "Capital: " + country.capitals[0].name;
+    if (countryList.length === 0) {
+      countryList = await fetchCountries();
     }
 
-    population.textContent = "Population: Not available";
+    heading.textContent = "Country not found";
 
-    if (typeof country.population === "number") {
-      population.textContent =
-        "Population: " + country.population.toLocaleString("en-US");
-    }
+    for (const country of countryList) {
+      if (country.name === selectedName) {
 
-    region.textContent = "Region: " + (country.region || "Not available");
+        heading.textContent = country.name;
+        document.title = country.name + " - Country Details";
 
-    // Display country flag
-    if (country.names.common === "Abkhazia" ||
-    (country.flag && country.flag.url_png)) {
-      const flagImage = document.createElement("img");
+        // Display country information
 
-      flagImage.classList.add(
-        "img-fluid",
-        "w-100",
-        "rounded",
-        "shadow-sm"
-      );
+        capital.textContent =
+          "Capital: " + (country.capital || "Not available");
 
-      flagImage.alt = "Flag of " + country.names.common;
+        population.textContent = "Population: Not available";
 
-      flagImage.addEventListener("error", function () {
-        flagContainer.textContent = "Flag unavailable";
-      });
+        if (typeof country.population === "number") {
+          population.textContent =
+            "Population: " +
+            country.population.toLocaleString("en-US");
+        }
 
-     if (country.names.common === "Abkhazia") {
-  flagImage.src = "design/abkhazia.svg";
-} else {
-  flagImage.src = country.flag.url_png;
-}
-      flagContainer.appendChild(flagImage);
+        region.textContent =
+          "Region: " + (country.region || "Not available");
 
-    } else {
-      flagContainer.textContent = "Flag unavailable";
-    }
+        nativeName.textContent =
+          "Native Name: " + (country.nativeName || "Not available");
 
-    // Display border countries
-    for (const borderCode of country.borders || []) {
-      const neighbor = countryList.find(function (item) {
-        return item.codes && item.codes.alpha_3 === borderCode;
-      });
+        subregion.textContent =
+          "Subregion: " + (country.subregion || "Not available");
 
-      if (neighbor) {
-        const link = document.createElement("a");
+        // Display top level domain
 
-        link.classList.add(
-          "btn",
-          "btn-outline-secondary",
-          "btn-sm",
+        domain.textContent = "Top Level Domain: Not available";
+
+        if (country.topLevelDomain && country.topLevelDomain.length > 0) {
+          domain.textContent =
+            "Top Level Domain: " + country.topLevelDomain.join(", ");
+        }
+
+        // Display currencies
+
+        currencies.textContent = "Currencies: Not available";
+
+        if (country.currencies && country.currencies.length > 0) {
+          const currencyNames = country.currencies.map(function (currency) {
+            return currency.name;
+          });
+
+          currencies.textContent =
+            "Currencies: " + currencyNames.join(", ");
+        }
+
+        // Display languages
+
+        languages.textContent = "Languages: Not available";
+
+        if (country.languages && country.languages.length > 0) {
+          const languageNames = country.languages.map(function (language) {
+            return language.name;
+          });
+
+          languages.textContent =
+            "Languages: " + languageNames.join(", ");
+        }
+
+        // Display country flag
+
+        const flagImage = document.createElement("img");
+
+        flagImage.classList.add(
+          "img-fluid",
+          "w-100",
+          "rounded",
           "shadow-sm"
         );
 
-        link.textContent = neighbor.names.common;
+        flagImage.alt = "Flag of " + country.name;
 
-        link.href =
-          "country.html?name=" + encodeURIComponent(neighbor.names.common);
+        flagImage.addEventListener("error", function () {
+          flagContainer.textContent = "Flag unavailable";
+        });
 
-        bordersContainer.appendChild(link);
+        if (country.flags && country.flags.svg) {
+          flagImage.src = country.flags.svg;
+          flagContainer.appendChild(flagImage);
+
+        } else if (country.alpha2Code) {
+          flagImage.src =
+            "https://countries.dev/flags/" +
+            country.alpha2Code.toLowerCase() +
+            ".svg";
+
+          flagContainer.appendChild(flagImage);
+
+        } else {
+          flagContainer.textContent = "Flag unavailable";
+        }
+
+        // Display border countries
+
+        for (const borderCode of country.borders || []) {
+
+          const neighbor = countryList.find(function (item) {
+            return item.alpha3Code === borderCode;
+          });
+
+          if (neighbor) {
+            const link = document.createElement("a");
+
+            link.classList.add(
+              "btn",
+              "btn-outline-secondary",
+              "btn-sm",
+              "shadow-sm"
+            );
+
+            link.textContent = neighbor.name;
+
+            link.href =
+              "country.html?name=" +
+              encodeURIComponent(neighbor.name);
+
+            bordersContainer.appendChild(link);
+          }
+        }
+
+        if (bordersContainer.children.length === 0) {
+          bordersContainer.textContent =
+            "No border links available.";
+        }
+
+        break;
       }
     }
 
-    if (bordersContainer.children.length === 0) {
-      bordersContainer.textContent = "No border links available.";
-    }
+  } catch (error) {
+    console.error("Failed to load country details:", error);
 
-    break;
+    heading.textContent = "Unable to load country details.";
   }
 }
+
+loadCountryDetails();
