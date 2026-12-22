@@ -1,17 +1,54 @@
 # Project Reflection
 
-I built the REST Countries Explorer using HTML, CSS, JavaScript, and Bootstrap. I started with a few sample countries so I could test the cards, search, and region filter before connecting the API. This helped me check the page one feature at a time.
+I built the REST Countries Explorer using HTML, CSS,
+JavaScript, and Bootstrap. I started with a few sample
+countries to test the cards, search, and region filter
+before connecting the API.
 
-One challenge was that the console showed 254 countries from the API, but the page still displayed the sample cards. I learned that fetching the data and displaying it are two separate steps. I fixed this by assigning the API results to the same country list that the search and filter use, then calling the function that redraws the cards. I also learned how pagination works because the API returned the countries in batches.
+One of my biggest challenges was working with the API.
+My original project required the user to enter an API
+key. After receiving feedback, I understood that this
+was not a good experience for the user.
 
-For the detail page, I saved the loaded country list in session storage so the page could find the selected country and create links to its neighbors. I tested this by searching for Iraq, opening its details, and following the link to Jordan. I used local storage for the theme preference and checked that dark mode stayed active when I moved between the two pages.
+I worked on fixing this problem by testing countries.dev
+as an alternative API that does not require an API key.
+I was able to load 250 countries and territories and
+display them automatically. I still need to confirm
+that using this alternative API is acceptable for
+the assignment.
 
-Another challenge was that the flag for Abkhazia was not displaying. I solved this by downloading an SVG image from Wikimedia Commons and adding it to my project. I used a conditional statement in JavaScript to display the local image on both the homepage and the detail page. This helped me learn how to handle missing images from an API.
+Another challenge was that changing the API also changed
+the structure of the data. I had to update the JavaScript
+for the country cards and the country details page.
 
-I also used Bootstrap to improve the responsive layout and styling. I checked the layout at mobile, tablet, and desktop widths in Chrome. On mobile, I stacked the search and filter controls so each had enough room.
+I added more information to the details page, including
+the native name, subregion, currencies, languages,
+and top level domain. I tested this by searching for Iraq
+and navigating to Jordan using the border country link.
 
-When I deployed my updates to GitHub Pages, the website initially showed the old design. I checked my Git commits and deployment status, refreshed the browser, and confirmed that the updated detail page and Abkhazia flag were displaying correctly.
+I also worked on improving accessibility based on the
+feedback I received. I added ARIA attributes, skip links,
+and screen reader status messages. I improved the focus
+states and tested keyboard navigation using the Tab key.
 
-If I continue improving the project, I would add a visible loading message and clearer feedback when an API request fails.
+For responsive design, I tested my website at 304px,
+375px, 768px, and 1440px. I also tested the country details
+page on mobile and desktop.
 
-Overall, this project helped me understand how APIs, JavaScript, Bootstrap, browser storage, and page rendering work together. It also helped me improve my debugging and problem-solving skills.
+I continued using sessionStorage to save country data
+and localStorage to save the theme preference.
+
+While working on my updates, I accidentally deleted
+my theme.js file. I learned how to use git restore
+to recover the file from Git. This helped me understand
+the importance of version control.
+
+If I continue improving this project, I would like to
+learn more about API security, accessibility testing,
+and handling different types of API errors.
+
+Overall, this project helped me understand how APIs,
+JavaScript, the DOM, Bootstrap, browser storage,
+and Git work together. Receiving feedback and working
+on my mistakes also helped me improve my debugging
+and problem-solving skills.

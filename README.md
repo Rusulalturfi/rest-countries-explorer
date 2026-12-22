@@ -1,45 +1,89 @@
 # REST Countries Explorer
 
-A responsive web app built with HTML, CSS, JavaScript, and Bootstrap for the Frontend Mentor REST Countries API with Color Theme Switcher challenge.
+## About the Project
+
+This is a responsive website I built for the Frontend Mentor
+country explorer challenge.
+
+The website allows users to search for countries, filter them
+by region, and view information about each country.
+
+## Technologies Used
+
+- HTML
+- CSS
+- JavaScript
+- Bootstrap
+- Fetch API
+- Session Storage
+- Local Storage
+- Git and GitHub
 
 ## Features
 
-- Search for countries by name and filter them by region.
-- View each country's flag, capital, population, and region.
-- Open a country's detail page and follow links to neighboring countries.
-- Switch between light and dark mode. The browser remembers the preference.
-- Use labeled controls and keyboard-accessible links and buttons.
-- Responsive layout using Bootstrap for mobile, tablet, and desktop screens.
-- Display a local SVG image for Abkhazia because its API flag is unavailable.
+- Display countries from an API.
+- Search for countries by name.
+- Filter countries by region.
+- View country details.
+- Navigate between border countries.
+- Switch between light and dark mode.
+- Responsive design for different screen sizes.
 
-## Run locally
+## API
 
-1. Open the project folder in VS Code.
-2. Right-click `index.html` and select **Open with Live Server**.
-3. To load live data, enter your own REST Countries API key in the local browser prompt. If you cancel, the app displays sample countries.
+After reviewing my feedback, I worked on improving my API
+integration. I removed the API key prompt and the sample
+countries.
 
-Keep your API key out of the source code and the public repository.
+I am testing countries.dev as an alternative API because
+REST Countries v5 requires an API key.
+The API change is pending instructor approval.
 
-## How it works
+I was able to load 250 countries and territories during testing.
 
-The app fetches country data from the REST Countries API v5 in pages. Search and region filters use the loaded list. The app stores country data in `sessionStorage` so the detail page can look up countries and their neighbors. The theme preference is stored separately in `localStorage`.
+## Accessibility
 
-I also used a conditional statement to display a local SVG flag for Abkhazia on both the homepage and the country details page.
+I added ARIA attributes, alternative text for images,
+semantic HTML, and skip links.
 
-## Browser checks
+I also improved keyboard navigation, focus states, and
+color contrast.
 
-I checked the layout in Chrome at 375px on mobile and 768px on tablet, and in a desktop window. I also opened Iraq's detail page, followed the Jordan border link, and confirmed that dark mode stayed active.
+## How to Run the Project
 
-I tested the search and region filters together, switched between light and dark mode, and verified that the Abkhazia flag displayed correctly on the local website and the published details page.
+1. Open the project in VS Code.
+2. Open index.html with Live Server.
+3. The country data will load automatically.
 
-## Image credit
+## Testing
 
-Abkhazia flag: Wikimedia Commons, public domain.
+I tested my project on different screen sizes:
 
-## Live demo
+- Mobile: 304px and 375px
+- Tablet: 768px
+- Desktop: 1440px
 
-[Open the live demo](https://rusulalturfi.github.io/rest-countries-explorer/)
+I tested the search, region filter, country details,
+border country navigation, dark mode, and keyboard focus.
 
-Select Cancel at the API key prompt to explore the sample countries. To load the full country list, use your own REST Countries API key configured to allow requests from rusulalturfi.github.io.
+## Improvements After Feedback
 
+After receiving feedback, I reviewed my code and worked on
+the areas that needed improvement.
+
+My main focus was fixing the API integration, adding more
+country information, improving accessibility, and testing
+the responsive layout.
+
+This helped me understand my project better.
+
+## Live Demo
+
+https://rusulalturfi.github.io/rest-countries-explorer/
+
+The revised version has not been deployed yet.
+
+## Author
+
+Rusul Al-Turfi
 
