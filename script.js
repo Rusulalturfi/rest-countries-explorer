@@ -150,7 +150,10 @@ async function loadCountries() {
   regionFilter.disabled = true;
 
   try {
-    countryList = await fetchCountries();
+    countryList = getCountryList();
+    if (countryList.length === 0) {
+      countryList = await fetchCountries();
+    }
 
     showCountries();
 
