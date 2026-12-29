@@ -81,7 +81,6 @@ This helped me understand my project better.
 
 https://rusulalturfi.github.io/rest-countries-explorer/
 
-The revised version has not been deployed yet.
 
 ## Author
 
